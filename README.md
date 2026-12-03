@@ -20,8 +20,12 @@ code with *httk₂*; nothing needs to be configured.
 ## Install
 
 ```console
-python -m pip install "httk-workflow-lammps[atomistic]"
+python -m pip install "httk-workflow-lammps[atomistic] @ git+https://github.com/httk/httk-workflow-lammps"
 ```
+
+*httk-workflow-lammps* is not on PyPI yet, so it is installed from its GitHub
+repository; the `httk2` metapackage has no extra for it (its only code
+extra is `httk2[vasp]`).
 
 The `atomistic` extra (*httk-atomistic*) is needed only to write data files
 from structures.
@@ -49,9 +53,13 @@ temperature=$(httk_lammps_thermo --column Temp)
 ```
 
 A complete example workflow package, `lammps.run`, is in
-[`workflows/lammps-run`](workflows/lammps-run); `httk plugin install` of this
-repository installs it. The API is documented in [`docs/usage.md`](docs/usage.md)
-and at [docs.httk.org/httk-workflow-lammps](https://docs.httk.org/httk-workflow-lammps/).
+[`workflows/lammps-run`](workflows/lammps-run); install it with
+
+```console
+httk plugin install git+https://github.com/httk/httk-workflow-lammps
+```
+
+The API is documented in [`docs/usage.md`](docs/usage.md) and at [docs.httk.org/httk-workflow-lammps](https://docs.httk.org/httk-workflow-lammps/).
 
 ## Running tests
 

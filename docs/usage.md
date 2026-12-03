@@ -8,8 +8,12 @@ Bash LAMMPS API, whose `httk_lammps_*` functions call the same code through the
 ## Install
 
 ```console
-python -m pip install "httk-workflow-lammps[atomistic]"
+python -m pip install "httk-workflow-lammps[atomistic] @ git+https://github.com/httk/httk-workflow-lammps"
 ```
+
+*httk-workflow-lammps* is not on PyPI yet, so it is installed from its GitHub
+repository; the `httk2` metapackage has no extra for it (its only code
+extra is `httk2[vasp]`).
 
 The distribution depends on *httk-core* and *httk-workflow*. Installing it
 registers the `lammps` code through the `httk.registry.codes.lammps`
@@ -106,6 +110,7 @@ code when the run is not clean. Install it with `httk plugin install` of the
 repository, or use it directly with `httk job new DIR`:
 
 ```console
+httk plugin install git+https://github.com/httk/httk-workflow-lammps
 httk workspace set -w WORKSPACE lammps.command=lmp
 httk job new --install lammps.run --input script=in.lammps --input structure=POSCAR
 httk run
@@ -116,11 +121,19 @@ The setting `lammps.command` (default `lmp`) says how to run LAMMPS. The data
 file carries no masses unless the structure does, so the script sets them with
 `mass`.
 
+A step whose manager was lost, for example one drained at the end of an
+allocation, is restarted: the package declares `[workflow.retry_policy]` with
+`retry_on = ["owner_lost"]` and at most three attempts per activation.
+
 ## Collecting
 
-`lammps.run` declares no outputs and has no collector, so collecting it stores
+`lammps.run` declares no outputs and has no collect hook, so collecting it stores
 only the job's run: a run-only provenance record naming the workflow and its
-inputs, with the files left in the job's workdir.
+inputs, with the files left in the job's workdir. A copy of the workflow whose
+script runs in `metal` or `real` units can store an `average_total_energy`
+output from a `collect.py` hook built on
+{py:func}`~httk.codes.lammps.collect.read_average_total_energy`, the building
+block of the recognized-calculation collector below.
 
 ### Recognized calculations
 
@@ -170,4 +183,8 @@ so moving the directory keeps it.
   single `in.*` or `*.in` file beside the log. A directory whose only
   `.lammps` file is absent (for example `md.in` with `run.log`) is not
   recognized, and several logs or several scripts are reported as unclaimed.
-  {py:func}`~httk.codes.lammps.collect.find_outputs` is the banner-based finder.
+  {py:func}`~httk.codes.lammps.collect.find_outputs` is the banner-based finder,
+  {py:func}`~httk.codes.lammps.collect.read_setup` reads the echoed `units` and
+  normalization state the claim is decided on, and
+  {py:func}`~httk.codes.lammps.collect.units_convertible` says whether a `units`
+  style converts to eV.
