@@ -8,12 +8,14 @@ Bash LAMMPS API, whose `httk_lammps_*` functions call the same code through the
 ## Install
 
 ```console
-python -m pip install "httk-workflow-lammps[atomistic] @ git+https://github.com/httk/httk-workflow-lammps"
+python -m pip install "httk-workflow-lammps[atomistic]"
 ```
 
-*httk-workflow-lammps* is not on PyPI yet, so it is installed from its GitHub
-repository; the `httk2` metapackage has no extra for it (its only code
-extra is `httk2[vasp]`).
+or, together with the rest of *httk₂*, through the metapackage's `lammps` extra:
+
+```console
+python -m pip install "httk2[lammps]"
+```
 
 The distribution depends on *httk-core* and *httk-workflow*. Installing it
 registers the `lammps` code through the `httk.registry.codes.lammps`
