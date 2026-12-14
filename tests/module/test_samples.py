@@ -3,9 +3,6 @@
 from pathlib import Path
 
 import pytest
-
-pytest.importorskip("httk.atomistic")
-
 from httk.core import definition_ids
 
 from httk.codes.lammps import ThermoConversion, lammps_samples

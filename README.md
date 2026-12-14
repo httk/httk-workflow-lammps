@@ -68,4 +68,6 @@ The API is documented in [`docs/usage.md`](docs/usage.md) and at [docs.httk.org/
 `make test` runs the normal profile; `make ci` runs formatting, lint, both type
 checkers and the extended tests. The tests that run the real LAMMPS do so only
 when `HTTK_TEST_LAMMPS_COMMAND` names it or `lmp` is on `PATH`, and skip
-otherwise.
+otherwise. The one that collects into *httk-store* is in `tests/integration/`;
+run it with `make test-integration` (needs *httk-store*) or
+`make test-all`/`make ci-all`.

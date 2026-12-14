@@ -9,8 +9,6 @@ import pytest
 from conftest import ARGON_POSCAR, ARGON_SCRIPT, HEXAGONAL_POSCAR, lammps_command, requires_lammps
 from httk.codes.lammps import parse_lammps_log, write_lammps_data
 
-pytest.importorskip("httk.atomistic")
-
 # HEXAGONAL_POSCAR turned 90 degrees about z: the same crystal in another frame.
 ROTATED_HEXAGONAL_POSCAR = HEXAGONAL_POSCAR.replace(
     "3.2 0.0 0.0\n-1.6 2.7712812921102 0.0", "0.0 3.2 0.0\n-2.7712812921102 -1.6 0.0"

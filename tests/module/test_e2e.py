@@ -5,7 +5,6 @@ The workflow is installed as the ``httk_plugin.toml`` plugin of this repository,
 as ``httk plugin install`` does, into the test's isolated data home.
 """
 
-import json
 import shlex
 import shutil
 from collections.abc import Iterator
@@ -14,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from conftest import ARGON_POSCAR, ARGON_SCRIPT, DATA, LJ_LAST_ROW, REPO_ROOT, lammps_command, requires_lammps
+from conftest import ARGON_POSCAR, ARGON_SCRIPT, REPO_ROOT, lammps_command, requires_lammps
 from httk.codes.lammps import parse_lammps_log
 
 pytestmark = [requires_lammps, pytest.mark.slow]
@@ -46,41 +45,7 @@ def _run_until_idle(workspace: Any, job: Any) -> Path:
     return log
 
 
-def test_lammps_run_melts_lj_and_collects_a_run_only_record(
-    tmp_path: Path, installed_plugin: None, capsys: pytest.CaptureFixture[str]
-) -> None:
-    store = pytest.importorskip("httk.store")
-    from httk.core import DataRecord, Run
-    from httk.core.cli import CLIContext
-    from httk.workflow import Workspace
-    from httk.workflow.registry import register_workspace
-    from httk.workflow.scaffold import new_job
-    from httk.workflow.workflow_cli import command
-
-    workspace = Workspace.initialize(tmp_path / "workspace")
-    workspace.set_setting("lammps.command", shlex.join(lammps_command() or ()))
-    job = new_job(workspace, "lammps.run", inputs={"script": DATA / "lj.in"}, install=True)
-    last = parse_lammps_log(_run_until_idle(workspace, job)).thermo[-1].last
-    assert last.keys() == LJ_LAST_ROW.keys()
-    assert list(last.values()) == pytest.approx(list(LJ_LAST_ROW.values()), abs=1e-6)
-
-    register_workspace("lammps", str(workspace.root))
-    database = tmp_path / "results.sqlite"
-    arguments = ["collect", "--workspace", "lammps", "--into", str(database), "--id-base", "httk.test"]
-    assert command([*arguments, "--no-id-ledger"], CLIContext("httk", tmp_path)) == 0
-    report = json.loads(capsys.readouterr().out.splitlines()[0])
-    assert report["run_only"] is True and report["outputs"] in ({}, []) and report["stored"]["run"]
-
-    with store.Backend.sqlite(database) as backend:
-        searcher = store.SqlStore(backend).searcher()
-        runs = list(searcher.results(run=searcher.variable(Run)))
-        searcher = store.SqlStore(backend).searcher()
-        records = list(searcher.results(record=searcher.variable(DataRecord)))
-    assert len(runs) == 1 and records == []
-
-
 def test_lammps_run_reads_a_structure_written_as_a_data_file(tmp_path: Path, installed_plugin: None) -> None:
-    pytest.importorskip("httk.atomistic")
     from httk.workflow import Workspace
     from httk.workflow.scaffold import new_job
 

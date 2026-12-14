@@ -56,7 +56,7 @@ dev = [
   "mypy",
   "pydoclint>=0.9,<1"
 ]
-# What the collector tests and pyright's import checks need; the collectors import it lazily and the tests skip without it.
+# What the module tests and pyright's import checks need (the collectors import it lazily).
 ci = [
   "httk-atomistic>=2.1.5,<3",
 ]
@@ -89,6 +89,7 @@ namespaces = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests/module"]
 # Match the host CPU count, capped at 16, as in httk-workflow.
 # An extended run overrides the marker selection with `-m ""`.
 addopts = "-n auto --maxprocesses 16 --dist loadgroup -m 'not extended'"
@@ -116,7 +117,8 @@ quote-style = "preserve"
 [tool.pyright]
 pythonVersion = "3.12"
 include = ["src", "tests", "workflows"]
-extraPaths = ["src", "../httk-core/src", "../httk-workflow/src"]
+exclude = ["tests/integration", "**/node_modules", "**/__pycache__", "**/.*"]
+extraPaths = ["src", "tests/module", "../httk-core/src", "../httk-workflow/src"]
 venvPath = ".."
 venv = ".venv"
 reportMissingImports = true
@@ -124,7 +126,8 @@ reportMissingImports = true
 [tool.mypy]
 python_version = "3.12"
 files = ["src", "tests", "workflows"]
-mypy_path = ["src", "tests"]
+mypy_path = ["src", "tests", "tests/module"]
+exclude = ["^tests/integration/"]
 namespace_packages = true
 explicit_package_bases = true
 warn_unused_ignores = true
