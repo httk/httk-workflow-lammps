@@ -119,7 +119,7 @@ pythonVersion = "3.12"
 include = ["src", "tests", "workflows"]
 exclude = ["tests/integration", "**/node_modules", "**/__pycache__", "**/.*"]
 extraPaths = ["src", "tests/module", "../httk-core/src", "../httk-workflow/src"]
-venvPath = ".."
+venvPath = "../.."
 venv = ".venv"
 reportMissingImports = true
 
