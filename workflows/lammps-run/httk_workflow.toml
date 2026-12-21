@@ -1,7 +1,7 @@
 # One LAMMPS run of one input script, optionally on one structure: a small,
 # complete workflow package to copy and edit. See run.py for what the step does.
 #
-# It declares no outputs and has no collector: collecting stores the job's run
+# It declares no outputs and has no collect hook: collecting stores the job's run
 # as a run-only provenance record.
 
 [workflow]
